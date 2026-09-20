@@ -1,0 +1,13 @@
+# Conversion dependencies. Nothing here needs a GPU, and nothing needs torch.
+#
+# Do NOT assume an ffmpeg/ffprobe CLI is installed: all probing, encoding and
+# remuxing goes through PyAV, which bundles the FFmpeg libraries, so `pip
+# install av` is the only video dependency.
+numpy
+pandas
+pyarrow
+av
+# add per source format:
+# h5py                     # HDF5 sources
+# opencv-python-headless   # JPEG-in-HDF5 frames
+# lerobot                  # optional: lets validate.py run the official loader
