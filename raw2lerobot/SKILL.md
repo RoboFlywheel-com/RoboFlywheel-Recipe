@@ -1,14 +1,13 @@
 ---
 name: raw2lerobot
-description: "把机器人/VLA 原始数据集转换成 LeRobot v2.1 格式，本地多进程并行跑完（可选多机分片）。Use when the user says 转 lerobot, convert to lerobot, lerobot v2.1, 数据集转换, raw2lerobot, or names a robot dataset (RoboSet/RoboMIND/RoboCOIN/AgiBotWorld/Galaxea/新数据集) to be converted, sharded, finalized or validated."
+description: "把机器人/VLA 原始数据集转换成 LeRobot v2.1 格式（含 meta/schema.json 维度语义映射），本地多进程并行跑完（可选多机分片）。Use when the user says 转 lerobot, convert to lerobot, lerobot v2.1, 数据集转换, raw2lerobot, schema.json, 维度语义, 末端位姿旋转表示, or names a robot dataset (如RoboSet、RoboMIND、RoboCOIN、AgiBotWorld、Galaxea) to be converted, sharded, finalized, validated, or given a dimension schema."
 argument-hint: "[数据集名或源路径]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
 
 # raw2lerobot：原始数据集 → LeRobot v2.1
 
-从五次真实转换（RoboMIND、RoboMIND2.0、RoboCOIN、AgiBotWorld2026、RoboSet，
-合计 ~25 万 episode / 十几 TB）沉淀出的流水线，全程在本地磁盘上跑。
+从多次真实转换（合计 ~25 万 episode / 十几 TB）沉淀出的流水线，全程在本地磁盘上跑。
 
 **核心设计**：把「每个数据集都不一样」的部分压缩到两个脚本
 （`build_manifest.py` + `convert_shard.py`），其余全部数据集无关、直接复制。
@@ -19,16 +18,17 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ```
 <OUT_ROOT>/<dataset>/
 ├── meta/{info.json, episodes.jsonl, episodes_stats.jsonl, tasks.jsonl,
-│         raw_annotations.jsonl}
+│         raw_annotations.jsonl, schema.json}
 ├── data/chunk-XXX/episode_XXXXXX.parquet
 ├── videos/chunk-XXX/observation.images.<cam>/episode_XXXXXX.mp4
 ├── manifest.jsonl / manifest_info.json     # 溯源与决策记录（非 lerobot 标准，保留）
+├── schema_evidence/                        # schema.json 的证据包（列统计 + 抽帧）
 └── episodes_meta/                          # 逐 ep meta（finalize 输入 + 完成标志）
 ```
 
 ---
 
-## 流水线：六个阶段
+## 流水线：七个阶段
 
 | # | 阶段 | 脚本 | 每个数据集要改吗 |
 |---|---|---|:--:|
@@ -38,6 +38,7 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 | 3 | 汇总 meta + 全局不变量 + 修 index | `finalize.py` | 📋 **直接复制** |
 | 4 | 标注 | `convert_annotations.py` | ✍️ 写（无标注则跳过）|
 | 5 | 校验 | `validate.py` | 📋 **复制** + 加往返比对 |
+| 6 | 维度语义 `meta/schema.json` | `schema_probe.py` `validate_schema.py` | 📋 **复制** + 人工判读一次 |
 | — | 串起来跑 / 分片调度 / 进度观测 | `run_local.py` `monitor.sh` | 📋 **直接复制** |
 | — | IO / 视频 / 统计工具层 | `lerobot_io.py` | 📋 **直接复制** |
 
@@ -65,6 +66,30 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 
 `finalize.py` / `validate.py` 直接复制；validate 里补一段针对本数据集的
 **源→输出往返比对**（这是唯一能抓到"映射整体搞错"的检查）。
+
+### 阶段 6：schema_probe → 人工判读 → `meta/schema.json`
+
+`info.json` 只说 `action` 是 `float32[14]`，不说哪几维是左臂、第 3–6 维是
+`wxyz` 还是 `xyzw`。跨数据集 co-train 要的就是这层映射，所以每个数据集配一份
+**`meta/schema.json`**：物理语义（`ee_pose`/`gripper`/`arm_joint`/`head`/…）
+→ **parquet 物理坐标**（列序号 + 数组下标切片），详见
+**`references/schema-json.md`**。
+
+```bash
+python3 selftest_schema.py                                  # 自检，几秒
+python3 schema_probe.py    --dataset <ds> --out-root $OUT   # 证据包 + 抽帧
+#   看 schema_evidence/evidence.json 和 frames/*.jpg，写 meta/schema.json
+python3 validate_schema.py --dataset <ds> --out-root $OUT   # 用真实数值反验
+```
+
+只有两件事需要人（或多模态模型）判断：**截图里的视角语义**，和**证据包没判死的
+旋转类型**。其余都是抄证据包 —— 旋转表示是算出来的，不是猜的（单位模长、
+`|r| ≤ π` 界、6D 正交归一、`R Rᵀ = I`）。注意 `|r| > π` 只**排除**轴角，
+并不证明那三维是旋转：7 自由度关节向量的多数 3 维窗口同样超过 π。
+
+⚠️ 这一步依赖一条新的全局不变量：**所有 episode 的 parquet 列顺序必须一致**。
+`finalize` 只校验 feature *集合*，顺序错乱本流水线其它检查一个都发现不了，
+但会让 `col_idx` 整体失效。`schema_probe.py` 读全部 footer 核对，不过直接判 fatal。
 
 ---
 
@@ -150,6 +175,10 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 9. **深度用 PNG-in-MP4 无损**，不要 h264；但 info.json 里仍声明 3 通道
    （lerobot 的统计校验硬性要求）。
 10. **先拿最小的数据集 / 2 个 worker 跑通全链路**，再放大。因为幂等，重跑零成本。
+11. **`schema.json` 里声明的旋转类型必须过数值自检**。四元数验模长、6D 验正交
+    归一、轴角验 `|r| ≤ π`。这是全流程唯一由模型判读而非计算产出的文件，
+    错了之后下游会把「三个欧拉角 + 一个夹爪宽度」当四元数训练，**不报任何错**。
+    `validate_schema.py` 用真实 parquet 数值反验，猜错的在这里被打回。
 
 完整踩坑清单见 **`references/pitfalls.md`**。
 
@@ -227,7 +256,16 @@ python3 validate.py --dataset <ds> --out-root $OUT --episodes 20 --full-index
 ```
 
 `--full-index` 读全部 parquet 核对全局 index 连续性，跑完必做一次。
-然后把转换代码留在**独立目录**（约定 #6）并写 README 记录：
+
+然后补 `meta/schema.json`（阶段 6，需要人看一眼证据包和截图）：
+
+```bash
+python3 schema_probe.py    --dataset <ds> --out-root $OUT   # 证据包 + 抽帧
+#   照 references/schema-json.md 写 $OUT/<ds>/meta/schema.json
+python3 validate_schema.py --dataset <ds> --out-root $OUT --strict-coverage
+```
+
+最后把转换代码留在**独立目录**（约定 #6）并写 README 记录：
 分了几个数据集及理由、schema 决策、fps 来源、已知坑。
 
 ---
@@ -238,8 +276,10 @@ python3 validate.py --dataset <ds> --out-root $OUT --episodes 20 --full-index
 |---|---|
 | `references/source-survey.md` | 阶段 0 要测什么、五个数据集的实测异构数据 |
 | `references/lerobot-v21-format.md` | 输出格式完整规范 + 七条约定 + 校验失败对照表 |
+| `references/schema-json.md` | 阶段 6：`meta/schema.json` 字段规范 + **旋转表示判别表** + 校验规则 |
 | `references/pitfalls.md` | 并行/长跑的 18 条踩坑（分片代价模型、内存、磁盘、幂等等）|
 | `references/annotation-format.md` | `raw_annotations.jsonl` 统一格式 v3 + 五个数据集的真实示例 |
 | `references/worked-examples.md` | 五个已完成转换的决策与坑，用来挑对标 |
 | `templates/lerobot_io.py` | 原子写、stage、视频编码/remux、统计、parquet 组装 |
 | `templates/finalize.py` `validate.py` `run_local.py` | 数据集无关，直接复制 |
+| `templates/schema_probe.py` `validate_schema.py` `selftest_schema.py` | 阶段 6，数据集无关，直接复制 |

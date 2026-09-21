@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Driver: convert -> finalize -> (annotations) -> validate, on this machine.
+"""Driver: convert -> finalize -> (annotations) -> validate -> schema evidence,
+on this machine.
 
 Single machine, all cores:
     python3 run_local.py --dataset <name> --out-root <out> --src-root <raw>
@@ -90,6 +91,8 @@ def main():
     ap.add_argument("--sec-per-episode", type=float, default=SEC_PER_EPISODE)
     ap.add_argument("--plan", action="store_true", help="print the split, exit")
     ap.add_argument("--skip-validate", action="store_true")
+    ap.add_argument("--skip-schema", action="store_true",
+                    help="skip phase 6a (meta/schema.json evidence)")
     args = ap.parse_args()
 
     ds_dir = os.path.join(args.out_root, args.dataset)
@@ -164,6 +167,19 @@ def main():
               "--out-root", args.out_root,
               "--episodes", args.validate_episodes])
     print("ALL DONE" if rc == 0 else "VALIDATION FAILED", flush=True)
+
+    # ---- phase 6a: evidence for meta/schema.json ----------------------------
+    # Only the deterministic half runs here. schema.json itself needs someone to
+    # look at the camera frames and at whatever rotation the algebra could not
+    # decide, so the chain stops at the evidence and says what to do next.
+    if rc == 0 and not args.skip_schema:
+        if run([sys.executable, "schema_probe.py", "--dataset", args.dataset,
+                "--out-root", args.out_root]) == 0:
+            print(f"\nmeta/schema.json is still missing. Read "
+                  f"{ds_dir}/schema_evidence/evidence.json + frames/, write it "
+                  f"(references/schema-json.md), then:\n"
+                  f"  python3 validate_schema.py --dataset {args.dataset} "
+                  f"--out-root {args.out_root}", flush=True)
     return rc
 
 
