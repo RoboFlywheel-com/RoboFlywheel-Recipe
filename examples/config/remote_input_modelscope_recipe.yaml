@@ -1,0 +1,20 @@
+recipe:
+  name: remote_input_modelscope
+  schema_version: '1.0'
+govern:
+  droid:
+    pipeline:
+    - remote_input_probe: {}
+    reader:
+      paths:
+      - modelscope://datasets/RoboFlywheel/DROID
+      type: lerobot
+    writer:
+      catalog:
+        enabled: true
+      type: governance_sidecar
+mixes:
+  all:
+    sources:
+    - use: droid
+      weight: 1.0

@@ -1,0 +1,24 @@
+name: manual_ray_pipeline_oss
+reader:
+  type: lerobot
+  paths:
+  - oss://recipe-test-input/datasets/example
+  validators: []
+pipeline:
+- example_tag:
+    tag: reviewed
+  outputs:
+    tags:
+    - key: reviewed
+      catalog_visible: true
+- example_derivation:
+    label_en: whole episode
+    track_name: subtask
+    fps: 30
+  outputs:
+    tags:
+    - derived
+writer:
+  type: governance_sidecar
+  catalog:
+    enabled: true

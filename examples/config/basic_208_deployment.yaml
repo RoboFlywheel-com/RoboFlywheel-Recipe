@@ -1,0 +1,23 @@
+schema_version: '3'
+paths:
+  local_root: ../../outputs/basic_208
+  worker_root: ../../outputs/basic_208/workers
+runtime:
+  plan_memory_budget_mib: 1
+  checkpoint_lmdb_map_size_mib: 16
+  metrics:
+    enabled: false
+  evidence:
+    enabled: true
+execution:
+  max_episodes_per_task: 50
+storage:
+  sources:
+  - provider: posix
+    root_uri: ../data/synthetic_208
+    scope: cluster_shared
+  publication:
+    provider: posix
+    root_uri: ../../outputs/basic_208/publication
+    scope: cluster_shared
+    mode: unified

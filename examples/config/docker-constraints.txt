@@ -1,0 +1,2 @@
+# Recipe's Run resource admission is certified against this Ray patch release.
+ray==2.58.0

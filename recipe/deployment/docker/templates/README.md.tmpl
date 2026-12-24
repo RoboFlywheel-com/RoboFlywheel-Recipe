@@ -1,0 +1,44 @@
+# Generated RoboFlywheel Curator Docker context
+
+This directory is deterministic for the same wheel, normalized configuration,
+dependency files, and `recipe-docker` version. It contains no repository source or credentials.
+
+## Build
+
+```bash
+docker build --tag @@IMAGE_NAME@@ .
+```
+
+## Prepare the writable workspace
+
+The container runs as UID/GID `@@RUNTIME_UID@@:@@RUNTIME_GID@@`. The host workspace must be writable by that
+identity before starting the container.
+
+```bash
+mkdir -p outputs/roboflywheel
+```
+
+## Run self-checks
+
+```bash
+docker run --rm --user @@RUNTIME_UID@@:@@RUNTIME_GID@@ \
+  -v "$PWD/examples:/workspace/examples:ro" \
+  -v "$PWD/outputs/roboflywheel:/var/lib/roboflywheel/workspace:rw" \
+  @@IMAGE_NAME@@ recipe-verify env
+```
+
+The general entrypoint validates the colon-separated paths in
+`ROBOFLYWHEEL_REQUIRED_WRITABLE_PATHS` (default `/var/lib/roboflywheel/workspace`) and then executes the supplied command.
+It does not start or manage Ray. Application execution must receive a Runtime Deployment whose container paths match the mounts;
+the generated command does not inject workspace or checkpoint configuration through environment variables. Use `recipe-verify cluster`,
+`recipe-run`, or a deployment-specific bootstrap command explicitly.
+
+`manifest.json` distinguishes deterministic context generation from image reproducibility. An image
+is marked reproducible only when the base image is digest-pinned and the configuration explicitly
+asserts a complete Python dependency lock.
+
+The build seals the installed packages in `/opt/venv` and verifies their contents as the
+runtime user. Publish the resulting image by digest. Build a new image when dependencies change.
+
+@@VARIANT_NOTES@@ When configured,
+HF_ENDPOINT selects the Hugging Face endpoint and HF_HOME uses /cache/huggingface.

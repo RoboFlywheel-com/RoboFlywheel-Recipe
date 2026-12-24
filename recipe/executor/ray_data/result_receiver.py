@@ -1,0 +1,26 @@
+"""Explicit asynchronous receiving contract for the single-pass shard runner."""
+
+from __future__ import annotations
+
+from concurrent.futures import Future
+from typing import Protocol
+
+
+class ResultReceiver(Protocol):
+    """Receiving is not durable completion; poll must surface background errors."""
+
+    def prepare(self, item: object) -> None: ...
+
+    def try_receive(self, item: object) -> bool: ...
+
+    def can_acknowledge(self) -> bool: ...
+
+    def complete_dataset(self, dataset_id: str) -> Future[None]: ...
+
+    def poll(self) -> None: ...
+
+    def can_admit(self) -> bool: ...
+
+    def wait_for_progress(self, timeout: float = 0.01) -> None: ...
+
+    def task_admitted(self, episode_count: int, dataset_id: str = "") -> None: ...

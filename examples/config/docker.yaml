@@ -1,0 +1,10 @@
+schema_version: '1'
+base_image: python:3.12-slim
+image_name: recipe-basic:local
+system_packages: [ffmpeg, tini]
+python:
+  extras: [lerobot, checkpoint, ray, media, training-samples]
+  constraints: [docker-constraints.txt]
+runtime:
+  uid: 10001
+  gid: 10001

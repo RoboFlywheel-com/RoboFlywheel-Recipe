@@ -1,0 +1,104 @@
+stages:
+  - quality
+  - test
+  - build
+  - smoke
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
+  UV_VERSION: "0.8.15"
+
+.uv-job:
+  cache:
+    key:
+      files:
+        - uv.lock
+    paths:
+      - .uv-cache/
+  before_script:
+    - python -m pip install "uv==$UV_VERSION"
+
+quality:
+  extends: .uv-job
+  stage: quality
+  image: python:3.10-slim
+  script:
+    - uv sync --locked --extra quality
+    - uv run --no-sync ruff check .
+    - uv run --no-sync ruff format --check .
+    - uv tool run --isolated --python .venv/bin/python mypy@1.20.2
+    - uv run --no-sync python scripts/check_layering.py
+
+cpu:
+  extends: .uv-job
+  stage: test
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.10", "3.11", "3.12", "3.13"]
+  image: python:${PYTHON_VERSION}-slim
+  script:
+    # NumPy in the shared lock builds from source on Python 3.13.
+    - apt-get update && apt-get install --yes --no-install-recommends build-essential ffmpeg git
+    - |
+      if [ "$PYTHON_VERSION" = "3.12" ]; then
+        uv sync --locked --extra dev --extra training-loader
+        uv run --no-sync python -c "import torch; assert torch.version.cuda is None and torch.__version__.endswith('+cpu'), torch.__version__"
+      else
+        uv sync --locked --extra dev
+      fi
+    - uv run --no-sync pytest -m "not ray and not oss and not docker"
+
+lerobot-v21:
+  extends: .uv-job
+  stage: test
+  image: python:3.12-slim
+  script:
+    - uv sync --locked --extra test --extra lerobot --extra checkpoint
+    - uv run --no-sync pytest -m lerobot_v21 tests/integration/test_governance_dataset_verifier.py
+
+ray:
+  extends: .uv-job
+  stage: test
+  # The full integration matrix can exceed an hour on a single runner.
+  timeout: 3h
+  image: python:3.12-slim
+  script:
+    - apt-get update && apt-get install --yes --no-install-recommends ffmpeg git
+    - uv sync --locked --extra dev
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = schedule ] || [ "${RAY_FULL:-0}" = 1 ]; then
+        uv run --no-sync pytest -m "ray and not oss" --durations=15
+      else
+        uv run --no-sync pytest -m "ray and not oss" @tests/ray-merge.txt --durations=15
+      fi
+
+extra-install:
+  extends: .uv-job
+  stage: test
+  image: python:3.12-slim
+  parallel:
+    matrix:
+      - EXTRA: ["minimal", "lerobot", "checkpoint", "ray", "oss", "dev"]
+  script:
+    - |
+      if [ "$EXTRA" = minimal ]; then
+        uv sync --locked
+      else
+        uv sync --locked --extra "$EXTRA"
+      fi
+    - uv run --no-sync python scripts/check_extra_imports.py "$EXTRA"
+
+build:
+  extends: .uv-job
+  stage: build
+  image: python:3.12-slim
+  script:
+    - uv sync --locked --extra quality
+    - uv run --no-sync python -m build
+    - uv run --no-sync python scripts/check_wheel.py dist/*.whl --sdist dist/*.tar.gz
+    - python -m venv /tmp/recipe-wheel
+    - uv pip install --python /tmp/recipe-wheel/bin/python dist/*.whl
+    - cd /tmp
+    - /tmp/recipe-wheel/bin/python -I -c "import recipe; print(recipe.__version__)"
+    - for command in /tmp/recipe-wheel/bin/recipe-*; do "$command" --help; done

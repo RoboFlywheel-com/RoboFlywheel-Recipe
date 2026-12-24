@@ -1,213 +1,68 @@
-# RoboFlyWheel-Recipe: A Reproducible Data Recipe Pipeline for Embodied Modeling
+# RoboFlywheel Recipe
 
-<p align="center">
-  <b>Episode-Granular Governance | Declarative Recipe | One-Click Reproducibility | Govern Once, Mix Many</b>
-</p>
+RoboFlywheel Recipe is an open-source framework for curating training data for embodied AI. It helps researchers turn robot demonstrations and agent interactions into reproducible datasets for pre-training, post-training, and **Recursive Self-Improvement (RSI)**.
 
-**Govern once, mix many.**
+A **data recipe** describes how to assess each source, which trajectories to include, how often to sample from each source, and how to prepare the selected data for training.
 
-From multi-source data governance to training data delivery, every round of data exploration is distilled into a reproducible recipe for training.
+[Architecture](docs/architecture/overview.md) · [Run the example](#quick-start) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
 
----
+![Two sources feed independent governance pipelines. Three mixtures reuse their Catalogs. Training delivers samples to an external learning loop that generates new experience for the next round.](image/recipe-overview-light-en.svg)
 
-## Overview
+## Why data recipes?
 
-RoboFlyWheel Recipe is a data governance and training data recipe framework for Embodied AI. It treats the Episode as the smallest unit of governance, allowing each data source to be independently quality-checked, annotated, and filtered, and composes the governance results into multiple data recipes for pre-training and post-training. The entire workflow is declared in a single Recipe, which can run the full pipeline or selected modules, satisfying both reproducibility and iteration needs.
+A robot can grasp objects on an empty table but struggles when other objects surround the target. Should the next training run include more demonstrations, a higher proportion of recovery attempts, or stricter video quality checks? Changing all three at once makes it hard to tell what helped.
 
-The core idea is simple: **expensive governance runs only once; high-frequency filtering and mixing move no data and re-run no governance.** Every mix produces a Training Manifest with a unique identity — govern once, mix many.
+Answering that question across datasets is expensive. Robots differ in camera placement, action spaces, and collection protocols. Scoring video and motion can take much longer than choosing a quality threshold. If each experiment starts with a fresh copy of the data and a different filtering script, it can be hard to reconstruct the training set.
 
-![RoboFlyWheel Recipe Overview](image/recipe-overview-light-en.svg)
+**Govern once, mix many.** Recipe separates what we know about each demonstration from how we choose to use it. Compute scores and annotations once for a given source and pipeline. Reuse those observations to explore broad coverage for pre-training, a task-specific subset for post-training, or different sampling weights for the same trajectories.
 
----
+## How Recipe works
 
-## 🗺️ Roadmap
+An **Episode** is one demonstration or interaction trajectory. Its identity stays stable through filtering, checkpoint recovery, and selection. A declarative Recipe records the data decisions. A separate Deployment describes storage and compute, so the same workflow can run locally or on a Ray cluster.
 
-The planned first release focuses on the core recipe engineering framework, foundational operators, and examples that run the full pipeline end to end.
+1. **Govern each source independently.** Readers load data on demand. Built-in or custom operators score video, analyze motion, and annotate events. Governance records preserve filtering decisions alongside the original data. A **Catalog** exposes the fields available for selection.
+2. **Mix from existing Catalogs.** Select active Episodes by quality, task, or other published attributes. Change a threshold or a sampling weight without decoding the source videos again. Each Mix produces a **Manifest** listing its members and a **Receipt** recording its inputs and weights.
+3. **Deliver samples for training.** The Training module prepares images, states, action windows, and per-source statistics for a chosen Mix. The training program uses these artifacts to sample, normalize, and train the model.
 
-- [ ] Release the core framework and foundational operators, targeted for completion by the end of October
-- [ ] Continuously improve the operator set and framework stability as a long-term effort
+## How Recipe supports RSI
 
-Future development will focus on improving the execution efficiency and stability of the governance operator suite.
+Each generation of an agent produces experience that can inform the next. Recipe makes it possible to test a specific question across generations. For the grasping policy, **does sampling more recovery attempts improve performance in clutter without sacrificing performance on an empty table?**
 
----
+| Step | Example from a robot learning to grasp |
+| --- | --- |
+| Establish a baseline | Record the demonstration set, selection rules, and sampling weights used for the first policy. |
+| Collect new experience | An external evaluator identifies failures on cluttered tables. The next collection includes failed grasps and successful recoveries. |
+| Test a hypothesis | Govern recovery trajectories as a separate source. Build two Mixes with identical Episodes and different sampling weights for that source. |
+| Evaluate and repeat | Train both policies under the same conditions. Compare grasp success on held-out scenes and check for regressions on empty tables. Use the results to guide the next collection. |
 
-## 🚀 Quick Start
+Recipe records the data available to each experiment. The trainer controls sampling, and external evaluation guides which policy to deploy. Pairing each evaluation with its Manifest and Receipt preserves evidence of both improvements and regressions for the next round.
 
-A single call executes a complete Recipe. Existing module results that have passed validation are reused automatically, so one scheduled run yields both the data and the mixture needed for training. The deployment.yaml file configures the recipe's execution environment, covering non-business settings such as log storage and artifact storage.
+## Quick start
 
-```python
-result = run(
-    recipe="recipe.yaml",
-    deployment="deployment.yaml",
-    execution_id="pretrain-v3-001",
-)
-```
+[Run Basic 208](examples/config/README.md#basic-208-end-to-end) on a local CPU with two included synthetic LeRobot datasets. The example processes **208 Episodes** and delivers **2,288 training samples** without credentials, a GPU, or model downloads.
 
-The `modules` argument lets you run only the specified stages or modules — for example, Govern or Mix — with full flexibility:
+Then [compare the three mixtures shown above](examples/config/README.md#compare-three-mixtures). Selecting one source reduces the set to 206 Episodes. Changing the weights from 70/30 to 50/50 keeps all 208. Both experiments reuse the same governance results.
 
-```python
-# Govern a single source only
-run(recipe, deployment, execution_id="pretrain-v3-001", modules=["govern.droid"])
+## Explore the project
 
-# Build a specific recipe from an existing Catalog
-run(recipe, deployment, execution_id="pretrain-v3-001", modules=["mix.pretrain_base"])
+| Goal | Start here |
+| --- | --- |
+| Understand the design | [Architecture and RSI](docs/architecture/overview.md) · [Execution and recovery](docs/guides/operation.md) |
+| Bring your own data | [Datasets](docs/guides/datasets.md) · [Operators](docs/reference/operators.md) · [Extensions](docs/extensions/operators.md) |
+| Design an experiment | [Recipe fields](docs/reference/recipe.md) · [Mix comparisons](docs/guides/mix.md) · [Training data](docs/guides/training.md) |
+| Run at scale | [Deployment](docs/reference/deployment.md) · [Storage](docs/guides/storage.md) · [Resources](docs/guides/resource-sizing.md) · [ECS](docs/guides/ecs.md) |
+| Work with Recipe | [CLI and Python](tools/README.md) · [Examples](examples/README.md) · [Agent skills](skills/README.md) |
 
-# Materialize a dataset from an existing Training Manifest
-run(recipe, deployment, execution_id="pretrain-v3-001", modules=["export"])
-```
+## Development setup
 
----
+**Pre-Alpha** · `roboflywheel-recipe` 0.1.0.dev1 · Python 3.10–3.13 · Python package `recipe`
 
-## ✨ Why Data Recipes
+Public interfaces may change. Install `uv` outside the project environment. From the repository root, run `uv sync --locked --extra dev` with Python 3.11 or 3.12. Basic 208 also requires FFmpeg. See [Contributing](CONTRIBUTING.md#development-and-testing) for dependency notes and test commands.
 
-Embodied training rarely relies on a single dataset. The real cost usually lies not in data volume itself, but in four recurring problems:
+The [local acceptance test](tests/integration/test_public_basic_208.py) checks the example and reads back its artifacts. Verify Docker, object storage, GPU workloads, and multi-node deployments in their target environments.
 
-* **Diverse sources**: robot platforms, collection pipelines, field semantics, and quality standards all differ, so quality metrics and filtering thresholds cannot be applied one-size-fits-all; no single governance pipeline can be forced onto every source, and each source must be governed independently;
-* **Different stages**: pre-training pursues coverage and diversity, while post-training pursues alignment with specific tasks; the same data must be recombined repeatedly under different filtering criteria and mixture ratios, rather than being locked into a single use after one governance pass;
-* **Frequent experimentation**: filtering thresholds and sampling ratios are the most frequently adjusted variables in experiments; if every change meant copying data or re-running governance, storage and compute costs would multiply, and experiments would become hard to compare consistently;
-* **A remaining gap before training**: between governance completion and training, governance results, filtering criteria, sampling weights, and normalization statistics are usually scattered across scripts and informal conventions, making it hard to reconstruct after the fact "what data this model was actually trained on."
+## License
 
-We believe that, for a pre-training platform, a roadmap that honestly records what works and what does not is far more valuable than a carefully curated set of highlights. It should be noted that pre-training does not guarantee model improvement; with poorly aligned data, a mixed-training scheme can even hurt downstream task performance. We do not claim that "pre-training on this platform makes models stronger"; instead, we **provide an end-to-end solution that makes data easy to onboard and process, generates data recipes, and lets their applicable boundaries be proven in training.** Only by knowing which pre-training recipes work on which benchmarks — and which are ineffective or even harmful — can the community be spared wasted compute.
+Copyright 2026 RoboFlywheel. Recipe is licensed under [Apache-2.0](LICENSE). See the [project notice](NOTICE) and [third-party notices](recipe/THIRD_PARTY_NOTICES.txt).
 
----
-
-## 🧩 Our Solution
-
-What a Recipe reproduces is not a static copy of data, but the **complete decision process from source data to the training entry point**: which data underwent what governance, which episodes were retained, how different sources were sampled, which normalization parameters were used, and how the data was ultimately delivered to training.
-
-### One Recipe, Four Stages
-
-| Stage | What it does | What you get |
-| --- | --- | --- |
-| **Govern** | Each source independently undergoes quality inspection, annotation, filtering, and training data optimization | Recoverable, auditable governance results |
-| **Catalog** | Organizes governance results into a unified columnar query surface | Governance fields that can be filtered quickly across sources |
-| **Mix** | Declares filtering criteria, sampling weights, and normalization strategy | A Training Manifest with a unique identity |
-| **Deliver** | Delivers a logical manifest directly, or materializes a standard dataset on demand | Input that connects directly to training |
-
-A Recipe fixes this pipeline into four stages with clear responsibilities: governance results are decoupled from training recipes; one set of governance results can be composed into multiple Mix cards, and the same Mix card can be delivered either as a zero-copy Manifest or as a materialized dataset. Given the same source data version, governance declarations, and Mix card, the same training data recipe can be reproduced, with the origin and decisions of every Episode traceable.
-
-### Efficient Engineering Architecture
-
-| Feature | How | What you get |
-| --- | --- | --- |
-| **High-performance execution** | Lazy per-Episode reads with one download and one decode on demand; distributed computing with checkpoint-based resumption | Less I/O, fast large-scale governance, and low-cost recovery from interruptions |
-| **Open operator system** | Official and custom operators share the same interface and are freely composed in a Recipe by registered name | Your scorers and taggers mix on equal footing with official operators |
-| **One-click recipe reproducibility** | All decisions across governance, filtering, mixing, normalization, and delivery are captured in one declarative Recipe | A single execution entry point plus auditable evidence: the same Recipe and source data reproduce the same training data |
-
-A distributed architecture keeps large-scale governance fast and stable; operators support custom registration so the ecosystem can grow; and the Recipe covers the full pipeline from data to training data, so every recipe is reproducible.
-
-### Recipe Example
-
-A Recipe organizes multi-source governance, mixing, and delivery in a single declaration; the stages can run together or be reused independently:
-
-```yaml
-# Only the main structure is shown; some fields are omitted
-recipe:
-  name: pretrain_v3
-  schema_version: "0.1"
-
-# Govern is the heavy lifting: each source is governed, resumed, and reused independently
-govern:
-  droid:
-    reader: {paths: [oss://datasets/droid]}
-    pipeline: [motion_smoothness_scorer, episode_success_tagger]
-    # outputs, writer, and Catalog configuration omitted
-
-  ego4d:
-    reader: {paths: [oss://datasets/ego4d]}
-    pipeline: [blur_scorer, hand_detector]
-    # outputs, writer, and Catalog configuration omitted
-
-# Mix is lightweight: reuse governance results, adjust filtering criteria and sampling weights
-mixes:
-  pretrain_base:
-    sources:
-      - use: droid
-        where: [motion_smoothness > 0.5, success = true]
-        weight: 0.7
-      - use: ego4d
-        where: [blur_score < 0.3, hand_visible = true]
-        weight: 0.3
-    normalization: {strategy: per_source, mode: mean_std}
-
-  posttrain_tabletop:
-    sources:
-      - use: droid
-        where: [motion_smoothness > 0.8, success = true]
-        weight: 1.0
-
-# Export runs on demand
-export:
-  from: pretrain_base
-  format: lerobot_v21
-  # materialization parameters such as dataset_name and media omitted
-```
-
----
-
-## 🎯 Model Training Integration
-
-Our key designs for training integration are as follows:
-
-### Unified Embodied Data Schema for Model Training
-
-#### Unified Data Format
-
-A unified dataset format is the starting point for sound data processing. We standardize the dataset format on LeRobot and provide a skill that converts datasets from different formats (mcap, hdfs, etc.), serving as the entry point to the data processing pipeline of a data recipe.
-
-#### Unified Action Dimension Semantics
-
-A major challenge in model training today is that action dimensions differ across robot embodiments, so adapting to each embodied form takes considerable effort. Moreover, **there is no established consensus on the best input representation design**. We therefore leave representation design to the user, while unifying the semantics of action dimensions across embodiments. The design is as follows:
-
-```json
-{
-  "ee_pose": [{
-      "side": left or right,
-      "action": [data index],
-      "observation": [data index]
-    }, {...}],
-  "gripper": [{...}, {...}],
-  "hands": [{...}, {...}],
-  "arm_joint": [{...}],
-  "head": {...},
-  "waist": {...},
-  "mobile_base": {...},
-  "mano": [{...}],
-  "others": [{...}],
-  "main_camera_extrinsics": {...},
-  "main_video_view":  [
-    {
-      "key_name": string,
-      "side": left | right | front | top | back | bottom | top_front | top_left | top_right | unknown,
-      "type": image | depth | tactile,
-      "distort": fisheye | pinhole | common,
-      "camera_intrinsics": {...}
-    }, ...],
-  "wrist_video_view": [{...}],
-  "other_video_view": [{...}]
-}
-```
-
-The core is to decompose the action dimensions of different embodiments into parts such as end-effectors, grippers, joints, and the mobile base, and to extract the practical semantics of camera views, such as the main view and fisheye lenses. Each action dimension also records the index of its corresponding data. Through this unified action-semantics → data-space mapping, our SDK makes it easy to assemble a user-designed action representation, reducing the cost of analyzing embodiment-specific data mappings one by one.
-
-#### Unified Subtask Annotation Format
-
-Annotation formats vary widely across existing datasets, and so do their storage locations — one reason why slicing subtasks for model training is so time-consuming and labor-intensive. We provide a unified annotation file format that supports multiple different annotations for the same episode.
-
-### Configurable Training Parameters
-
-The core of this design is to **move all preprocessing ahead of training into the recipe**: which datasets to use, in what proportions to mix them, how to normalize, and which modules to freeze or train — all declared in a single YAML file. The recipe exposes three categories of tunable parameters: **sampling ratios**, **normalization strategy**, and **freeze/train strategy**, demoting tuning **from "changing code" to "changing configuration"**: twenty mixture ratios are simply twenty YAML files sharing the same governance results — **no data movement, no governance re-runs; adjusting a mixture takes a one-line change** — so filtering and mixing can iterate at high frequency without affecting each other.
-
-### Training Execution
-
-Once an experiment is written into a recipe, launching it takes a single standard command: a plain `accelerate launch` connects directly to training.
-
-```shell
-accelerate launch --num_processes 8 --deepspeed_config_file ds_config.json scripts/run_recipe_train.py --recipe dataset/recipes/experiment.yaml --cache_root  --save_dir  --lr 1e-5 --batch_size 16
-```
-
----
-
-## 📌 Project Status
-
-RoboFlyWheel Recipe is under active development; interfaces and configurations may change between versions. The release plan and open-source license will be announced with the first official release. Feedback and use cases are welcome via Issues.
+Some optional models have research or non-commercial restrictions. Check the [model terms](docs/third-party-licenses.md) and [asset guide](docs/guides/model-assets.md#hugging-face-downloads) before running them or redistributing cached weights.

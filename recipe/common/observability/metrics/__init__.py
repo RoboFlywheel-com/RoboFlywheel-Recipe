@@ -1,0 +1,75 @@
+"""Backend-neutral typed metrics foundation."""
+
+from recipe.common.observability.metrics.catalog import (
+    ALLOWED_METRIC_LABELS,
+    DEFAULT_METRIC_CATALOG,
+    FORBIDDEN_METRIC_LABELS,
+    MetricCatalog,
+)
+from recipe.common.observability.metrics.models import (
+    MAX_METRIC_LABEL_VALUE_LENGTH,
+    METRIC_OBSERVATION_SCHEMA_VERSION,
+    InMemoryMetricSnapshot,
+    MetricAggregation,
+    MetricDescriptor,
+    MetricKind,
+    MetricObservation,
+    MetricQuality,
+    MetricScope,
+    MetricSeriesSnapshot,
+    MetricSinkHealth,
+    MetricUnit,
+    RecordingRuleDescriptor,
+)
+from recipe.common.observability.metrics.resources import ResourceMetricProjector
+from recipe.common.observability.metrics.sinks import (
+    FanoutMetricSink,
+    InMemoryMetricSink,
+    MetricSink,
+    NullMetricSink,
+)
+from recipe.common.observability.metrics.stage import (
+    STAGE_METRIC_BATCH_SCHEMA_VERSION,
+    STAGE_METRIC_SNAPSHOT_SCHEMA_VERSION,
+    PhysicalGroupMetricSnapshot,
+    StageMetricAccumulator,
+    StageMetricBatch,
+    StageMetricSnapshot,
+    StageMetricSummary,
+    emit_stage_metric_batch,
+    emit_stage_metric_snapshot,
+)
+
+__all__ = [
+    "ALLOWED_METRIC_LABELS",
+    "DEFAULT_METRIC_CATALOG",
+    "FORBIDDEN_METRIC_LABELS",
+    "MAX_METRIC_LABEL_VALUE_LENGTH",
+    "METRIC_OBSERVATION_SCHEMA_VERSION",
+    "FanoutMetricSink",
+    "InMemoryMetricSink",
+    "InMemoryMetricSnapshot",
+    "MetricAggregation",
+    "MetricCatalog",
+    "MetricDescriptor",
+    "MetricKind",
+    "MetricObservation",
+    "MetricQuality",
+    "MetricScope",
+    "MetricSeriesSnapshot",
+    "MetricSink",
+    "MetricSinkHealth",
+    "MetricUnit",
+    "NullMetricSink",
+    "RecordingRuleDescriptor",
+    "ResourceMetricProjector",
+    "STAGE_METRIC_BATCH_SCHEMA_VERSION",
+    "STAGE_METRIC_SNAPSHOT_SCHEMA_VERSION",
+    "PhysicalGroupMetricSnapshot",
+    "StageMetricAccumulator",
+    "StageMetricBatch",
+    "StageMetricSnapshot",
+    "StageMetricSummary",
+    "emit_stage_metric_batch",
+    "emit_stage_metric_snapshot",
+]

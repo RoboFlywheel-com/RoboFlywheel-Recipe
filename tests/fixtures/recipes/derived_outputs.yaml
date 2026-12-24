@@ -1,0 +1,50 @@
+recipe:
+  name: adr0039_derived
+  schema_version: "1.0"
+
+govern:
+  pusht:
+    video_downsample:
+      enabled: false
+      threshold: 1080
+      target_resolution: [1280, 720]
+      path: downsampled
+    reader:
+      type: lerobot
+      paths: [../../data/lerobot_v21/frames_3]
+      validators: []
+
+    materialization:
+      source_passthrough: none
+
+    pipeline: &derived_pipeline
+      - example_dataset_output:
+          timestamp_offset_seconds: 0.25
+          stage_added_scale: 1
+          local_media_output: true
+
+    writer: &derived_writer
+      type: governance_sidecar
+      catalog:
+        enabled: true
+
+  sample:
+    video_downsample:
+      enabled: false
+      threshold: 1080
+      target_resolution: [1280, 720]
+      path: downsampled
+    reader:
+      type: lerobot
+      paths: [../../data/lerobot_v21/frames_4]
+      validators: []
+    materialization:
+      source_passthrough: none
+    pipeline: *derived_pipeline
+    writer: *derived_writer
+
+mixes:
+  derived_pair:
+    sources:
+      - {use: pusht, weight: 0.5}
+      - {use: sample, weight: 0.5}

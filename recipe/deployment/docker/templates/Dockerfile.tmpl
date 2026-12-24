@@ -1,0 +1,56 @@
+FROM @@BASE_IMAGE@@ AS system
+
+RUN @@APT_MIRROR_SETUP@@
+
+FROM @@BUILDER_IMAGE@@ AS builder
+
+@@BUILDER_APT_SETUP@@
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_PROGRESS_BAR=off \
+    @@PIP_INDEX_ENV@@VIRTUAL_ENV=/opt/venv \
+    PATH=/opt/venv/bin:$PATH
+
+RUN @@VENV_CREATE@@
+@@COPY_DEPENDENCIES@@
+@@COPY_PREBUILT@@
+@@ENVIRONMENT_CONSTRAINTS@@
+@@ENVIRONMENT_INSTALL@@
+@@BUILD_STEPS@@
+COPY wheels/ /tmp/wheels/
+RUN @@INSTALL_ARGUMENTS@@
+@@BUILD_SANITY@@
+
+FROM system AS runtime
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1 \
+    VIRTUAL_ENV=/opt/venv \
+    HOME=/home/recipe \
+    PATH=/opt/venv/bin:$PATH@@VARIANT_RUNTIME_ENV@@
+
+COPY --from=builder /opt/venv /opt/venv
+@@RUNTIME_COPIES@@
+@@EXTENSION_STEPS@@
+COPY entrypoint.sh /usr/local/bin/recipe-entrypoint
+# Debian/Ubuntu login shells reset PATH in /etc/profile; Ray starts nodes through
+# a login shell, so restore the packaged virtualenv after that reset.
+RUN echo 'export PATH="/opt/venv/bin:$PATH"' > /etc/profile.d/recipe-venv.sh
+# Runtime GID/UID may already exist in the base image under another name
+# (e.g. macOS staff gid 20 collides with Debian dialout); the contract is numeric.
+RUN getent group @@RUNTIME_GID@@ >/dev/null || groupadd --gid @@RUNTIME_GID@@ recipe \
+    && { getent passwd @@RUNTIME_UID@@ >/dev/null || id recipe >/dev/null 2>&1 || \
+        useradd --uid @@RUNTIME_UID@@ --gid @@RUNTIME_GID@@ --create-home --home-dir /home/recipe recipe; } \
+    && mkdir -p /home/recipe /workspace /cache /var/lib/roboflywheel/workspace \
+    && chown @@RUNTIME_UID@@:@@RUNTIME_GID@@ \
+        /home/recipe /workspace /cache /var/lib/roboflywheel/workspace \
+    && chmod 0555 /usr/local/bin/recipe-entrypoint \
+    && rm -f @@PYTHON_ENVIRONMENT_MARKER@@
+
+RUN @@PYTHON_ENVIRONMENT_CLI@@ seal
+WORKDIR /workspace
+USER @@RUNTIME_UID@@:@@RUNTIME_GID@@
+RUN @@PYTHON_ENVIRONMENT_CLI@@ verify
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/recipe-entrypoint"]
+CMD ["recipe-verify", "env"]

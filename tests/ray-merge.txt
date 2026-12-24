@@ -1,0 +1,5 @@
+tests/unit/executor/ray_data/test_cache_deletion.py
+tests/unit/executor/ray_data/test_executor_oom_orchestration.py
+tests/contract
+tests/integration/test_checkpoint_actor.py
+tests/integration/test_ray_pipeline.py

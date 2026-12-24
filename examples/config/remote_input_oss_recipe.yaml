@@ -1,0 +1,20 @@
+recipe:
+  name: remote_input_oss
+  schema_version: '1.0'
+govern:
+  droid:
+    pipeline:
+    - remote_input_probe: {}
+    reader:
+      paths:
+      - oss://your-bucket/path/to/lerobot-dataset
+      type: lerobot
+    writer:
+      catalog:
+        enabled: true
+      type: governance_sidecar
+mixes:
+  all:
+    sources:
+    - use: droid
+      weight: 1.0

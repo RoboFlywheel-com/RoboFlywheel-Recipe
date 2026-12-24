@@ -1,0 +1,44 @@
+# 版本控制与本地开发环境
+.git/
+.worktrees/
+.qoder/
+.venv/
+**/__pycache__/
+**/*.pyc
+
+# 测试与文档（构建不需要；examples/data 是测试 fixture，镜像内流程不引用）
+tests/
+docs/
+!docs/third-party-licenses.md
+tools/
+examples/data/
+internal/
+
+# 本地产物
+*.tar.gz
+*.whl
+dist/
+build/
+outputs/
+experiment/
+artifacts/
+.uv-cache/
+.cache/
+.env
+.env.*
+**/*.env
+**/secrets/
+**/*.pem
+**/*.key
+**/model-cache/
+**/model-seed/
+**/prewarmed-models/
+**/*.safetensors
+**/*.ckpt
+**/*.onnx
+**/*.pt
+**/*.pth
+**/MANO_*.pkl
+**/mano_mean_params.npz
+**/.pyodps_config.json
+:memory:.ses

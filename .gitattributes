@@ -1,0 +1,13 @@
+/internal export-ignore
+/:memory:.ses export-ignore
+/.pyodps_config.json export-ignore
+model-cache export-ignore
+model-seed export-ignore
+prewarmed-models export-ignore
+*.safetensors export-ignore
+*.ckpt export-ignore
+*.onnx export-ignore
+*.pt export-ignore
+*.pth export-ignore
+MANO_*.pkl export-ignore
+mano_mean_params.npz export-ignore

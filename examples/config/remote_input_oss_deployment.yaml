@@ -1,0 +1,21 @@
+schema_version: '3'
+paths:
+  local_root: ../../outputs/remote_input_oss
+  worker_root: ../../outputs/remote_input_oss/workers
+runtime:
+  metrics:
+    enabled: false
+execution:
+  max_episodes_per_task: 50
+storage:
+  sources:
+  - provider: aliyun_oss
+    root_uri: oss://your-bucket/path/to/lerobot-dataset
+    credential_profile: oss_dev
+    options:
+      endpoint: https://oss.example.com
+  publication:
+    provider: posix
+    root_uri: ../../outputs/remote_input_oss/publication
+    scope: cluster_shared
+    mode: unified

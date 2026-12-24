@@ -1,0 +1,23 @@
+schema_version: '3'
+paths:
+  local_root: ../../outputs/remote_input_modelscope
+  worker_root: ../../outputs/remote_input_modelscope/workers
+runtime:
+  metrics:
+    enabled: false
+execution:
+  max_episodes_per_task: 50
+storage:
+  sources:
+  - provider: modelscope
+    root_uri: modelscope://datasets/RoboFlywheel/DROID
+    options:
+      endpoint: https://www.modelscope.cn
+      # Mutable revision resolution needs git on the Driver; pin a full commit
+      # (options.commit) for reproducibility or when git is unavailable.
+      # commit: <40-hex commit id>
+  publication:
+    provider: posix
+    root_uri: ../../outputs/remote_input_modelscope/publication
+    scope: cluster_shared
+    mode: unified

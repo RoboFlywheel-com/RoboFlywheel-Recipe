@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+required_paths="${ROBOFLYWHEEL_REQUIRED_WRITABLE_PATHS:-/var/lib/roboflywheel/workspace}"
+old_ifs="$IFS"
+IFS=:
+for required_path in $required_paths; do
+    if [ ! -d "$required_path" ]; then
+        echo "recipe-entrypoint: required directory is missing: $required_path" >&2
+        exit 64
+    fi
+    if [ ! -w "$required_path" ]; then
+        echo "recipe-entrypoint: required directory is not writable by uid @@RUNTIME_UID@@: $required_path" >&2
+        exit 73
+    fi
+done
+IFS="$old_ifs"
+
+exec "$@"

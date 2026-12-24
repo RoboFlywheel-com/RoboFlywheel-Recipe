@@ -1,0 +1,13 @@
+name: lerobot_copy
+reader:
+  type: lerobot
+  paths:
+  - /path/to/test_lerobot_dataset
+  semantic_map: {}
+  validators: []
+  max_episodes_per_task: 100
+  max_frames_per_task: null
+pipeline: []
+writer:
+  type: governance_sidecar
+  format: jsonl

@@ -1,0 +1,23 @@
+recipe:
+  name: declared_model
+  schema_version: '1.0'
+govern:
+  sample:
+    video_downsample:
+      enabled: false
+      threshold: 1080
+      target_resolution: [1280, 720]
+      path: downsampled
+    reader:
+      type: lerobot
+      paths:
+      - ../../data/lerobot_v21/frames_3
+      - ../../data/lerobot_v21/frames_4
+      semantic_map: {}
+      validators: []
+    pipeline:
+    - asset_only: {}
+    writer:
+      type: governance_sidecar
+      catalog:
+        enabled: true

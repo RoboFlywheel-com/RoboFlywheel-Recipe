@@ -1,0 +1,15 @@
+name: lerobot_with_operator
+reader:
+  type: lerobot
+  paths:
+  - examples/data/
+  semantic_map: {}
+  validators: []
+  max_episodes_per_task: 200
+  max_frames_per_task: null
+pipeline:
+- example_tag:
+    tag: local-debug
+writer:
+  type: governance_sidecar
+  format: jsonl

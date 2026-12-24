@@ -1,0 +1,17 @@
+name: filter_shortcircuit
+reader:
+  type: lerobot
+  paths:
+  - examples/data/
+  semantic_map: {}
+  validators: []
+  max_episodes_per_task: 1
+  max_frames_per_task: null
+pipeline:
+- example_filter:
+    reason: m0 short-circuit demo
+- example_tag:
+    tag: must-not-run-on-inactive
+writer:
+  type: governance_sidecar
+  format: jsonl

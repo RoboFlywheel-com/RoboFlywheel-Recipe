@@ -1,0 +1,16 @@
+name: minimal_lerobot
+reader:
+  type: lerobot
+  paths:
+  - ../../data/lerobot_v21/
+  semantic_map: {}
+  validators: []
+pipeline:
+- example_tag:
+    tag: m0-minimal
+  outputs:
+    tags:
+    - key: m0-minimal
+      name: m0_minimal
+writer:
+  type: governance_sidecar

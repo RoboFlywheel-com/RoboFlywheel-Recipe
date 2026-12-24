@@ -1,0 +1,111 @@
+recipe:
+  name: basic_208
+  schema_version: '1.0'
+govern:
+  pusht:
+    pipeline: &quality_pipeline
+    - video_quality:
+        sample_frame_interval: 1
+      outputs:
+        scores:
+        - key: video_blur_score
+          catalog_visible: true
+        - video_exposure_score
+        - video_low_contrast_score
+        - video_frozen_frame_score
+        - video_dropped_frame_score
+        - video_corrupted_frame_score
+        - video_multiview_sync_offset_seconds
+        tags:
+        - video_quality_evaluated
+        - video_quality_passed
+        - video_quality_failed
+        - video_blur_detected
+        - video_exposure_detected
+        - video_low_contrast_detected
+        - video_frozen_frame_detected
+        - video_dropped_frame_detected
+        - video_corrupted_frame_detected
+        attributes:
+        - key: video_quality_stream_count
+          type: int64
+          catalog_visible: true
+    - action_trajectory_quality: {}
+      outputs:
+        scores:
+        - action_smoothness_score
+        - action_path_efficiency_score
+        - action_collision_score
+        - action_joint_stability_score
+        - action_gripper_consistency_score
+        - action_actuator_saturation_score
+        - action_sudden_change_score
+        - action_trend_alignment_score
+        - action_extreme_value_score
+        - action_static_score
+        - key: action_quality_score
+          catalog_visible: true
+        tags:
+        - action_trajectory_evaluated
+        - action_trajectory_passed
+        - action_collision_detected
+        - action_sudden_change_detected
+        - action_extreme_value_detected
+        - action_static_detected
+        attributes:
+        - key: action_quality_frame_count
+          type: int64
+          catalog_visible: true
+        - key: action_quality_dimension_count
+          type: int64
+        - key: action_extreme_value_scope
+          type: string
+    reader:
+      paths:
+      - ../data/synthetic_208/source_a
+      type: lerobot
+    writer:
+      catalog:
+        enabled: true
+      type: governance_sidecar
+  sample:
+    pipeline: *quality_pipeline
+    reader:
+      paths:
+      - ../data/synthetic_208/source_b
+      type: lerobot
+    writer:
+      catalog:
+        enabled: true
+      type: governance_sidecar
+mixes:
+  pretrain_base:
+    sources:
+    - use: pusht
+      weight: 0.7
+      where:
+        column: frame_count
+        op: ge
+        value: 1
+    - use: sample
+      weight: 0.3
+      where:
+        column: frame_count
+        op: ge
+        value: 1
+training:
+  preview:
+    use: pretrain_base
+    format: evo1_pickle_v1
+    image_size: 16
+    action_horizon: 3
+    jpeg_quality: 90
+    bindings:
+      pusht:
+        state: observation.state
+        action: action
+        views: [observation.image]
+      sample:
+        state: observation.state
+        action: action
+        views: [observation.images.cam_high]

@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 920" width="1480" height="920">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 920" width="1480" height="920" role="img" aria-labelledby="title desc">
+  <title id="title">Govern once, mix many</title>
+  <desc id="desc">Two synthetic LeRobot datasets produce reusable Catalogs. Three Mixes vary Episode selection and sampling weights. The baseline delivers 2,288 samples. External training and evaluation guide the next round of collection.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
       <stop offset="1" stop-color="#f3f6fb"/>
-    </linearGradient>
-    <linearGradient id="slogan" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#2f6dd0"/>
-      <stop offset="0.55" stop-color="#d18900"/>
-      <stop offset="1" stop-color="#0d9d6a"/>
     </linearGradient>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 9 5 L 0 9 z" fill="#8593a8"/>
@@ -22,258 +19,181 @@
       <path d="M 0 1 L 9 5 L 0 9 z" fill="#d18900"/>
     </marker>
     <style>
-      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; fill: #1c2739; }
-      .h1 { font-size: 29px; font-weight: 750; letter-spacing: 0.5px; }
-      .sub { font-size: 14px; fill: #5b6c85; }
-      .band-title { font-size: 14px; font-weight: 800; letter-spacing: 2.5px; }
-      .band-note { font-size: 11.5px; fill: #62748d; }
-      .band-foot { font-size: 11.5px; fill: #6b7d92; font-style: italic; }
-      .card { fill: #ffffff; stroke: rgba(28,39,57,0.14); stroke-width: 1; }
-      .card-title { font-size: 15px; font-weight: 700; }
-      .card-text { font-size: 12px; fill: #4b5d76; }
-      .card-weak { font-size: 10.5px; fill: #7d8ca1; }
-      .chip { fill: #f4f6fa; stroke: rgba(28,39,57,0.13); stroke-width: 1; }
-      .chip-text { font-size: 10.5px; fill: #51617a; }
-      .edge { fill: none; stroke: #8593a8; stroke-width: 1.6; }
-      .edge-w { fill: none; stroke-linecap: round; }
-      .wl { font-size: 11px; font-weight: 700; }
-      .wl-bg { fill: #ffffff; stroke: rgba(28,39,57,0.16); stroke-width: 1; }
-      .legend { font-size: 11.5px; fill: #5b6c85; }
-      .ym { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; }
-      .ym-s { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 9.5px; }
-      .yk { fill: #2f63c9; }
-      .yv { fill: #28344a; }
-      .yn { fill: #0c8a5b; }
-      .yg { fill: #a16207; font-weight: 700; }
-      .yc { fill: #75859c; }
-      .ya { fill: #2f63c9; }
-      .yb { fill: #7442d9; }
-      .gk { fill: #a16207; font-weight: 700; font-size: 12px; }
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1c2739; font-size: 18px; }
+      .h1 { font-size: 36px; font-weight: 750; letter-spacing: -0.7px; }
+      .sub { font-size: 18px; fill: #455975; }
+      .band-title { font-size: 18px; font-weight: 750; letter-spacing: 2px; }
+      .card { fill: #fff; stroke: #d4ddec; }
+      .card-title { font-size: 21px; font-weight: 700; }
+      .card-text { font-size: 17px; fill: #445875; }
+      .metric { font-size: 32px; font-weight: 700; }
+      .label { font-weight: 650; font-size: 16px; letter-spacing: 1px; }
+      .a { fill: #285dc0; }
+      .b { fill: #7040c7; }
+      .gold { fill: #985807; }
+      .green { fill: #077450; }
+      .edge { fill: none; stroke: #8593a8; stroke-width: 2; marker-end: url(#arrow); }
+      .edge-w { fill: none; stroke-linecap: round; stroke-width: 2.5; }
     </style>
   </defs>
 
   <rect width="1480" height="920" fill="url(#bg)"/>
-
-  <!-- ============ Title + legend ============ -->
-  <text class="h1" x="48" y="54">Recipe · Embodied Data Recipes</text>
-  <text class="sub" x="48" y="80">From data mixing to model weights — turn every data exploration into a one-click reproducible training start</text>
-
-  <g class="legend">
-    <circle cx="806" cy="49" r="5" fill="#3d7ae8"/><text x="816" y="53" class="legend">droid</text>
-    <circle cx="883" cy="49" r="5" fill="#8a5cf0"/><text x="893" y="53" class="legend">ego4d</text>
-    <text x="962" y="53" class="legend"><tspan fill="#a16207" font-weight="700">Amber</tspan> = governance key</text>
-    <rect x="1134" y="42" width="18" height="14" rx="3" fill="none" stroke="#8593a8" stroke-dasharray="4 3"/><text x="1160" y="53" class="legend">Dashed = logical view</text>
-    <text x="1440" y="53" class="legend" text-anchor="end">weight = sampling ratio</text>
-  </g>
+  <text class="h1" x="40" y="64">Govern once, mix many</text>
+  <text class="sub" x="1440" y="60" text-anchor="end">Basic 208  /  Two sources  ·  Three mixtures  ·  One training delivery</text>
 
   <!-- ============ Four lifecycle bands ============ -->
-  <rect x="40"   y="104" width="240" height="696" rx="16" fill="rgba(130,150,173,0.08)" stroke="rgba(130,150,173,0.28)"/>
-  <rect x="320"  y="104" width="380" height="696" rx="16" fill="rgba(91,141,239,0.07)" stroke="rgba(91,141,239,0.30)"/>
-  <rect x="740"  y="104" width="370" height="696" rx="16" fill="rgba(240,166,60,0.09)" stroke="rgba(240,166,60,0.32)"/>
-  <rect x="1150" y="104" width="290" height="696" rx="16" fill="rgba(62,201,142,0.09)"  stroke="rgba(62,201,142,0.30)"/>
+  <rect x="40"   y="104" width="240" height="646" rx="16" fill="rgba(130,150,173,0.08)" stroke="rgba(130,150,173,0.28)"/>
+  <rect x="320"  y="104" width="380" height="646" rx="16" fill="rgba(91,141,239,0.07)" stroke="rgba(91,141,239,0.30)"/>
+  <rect x="740"  y="104" width="370" height="646" rx="16" fill="rgba(240,166,60,0.09)" stroke="rgba(240,166,60,0.32)"/>
+  <rect x="1150" y="104" width="290" height="646" rx="16" fill="rgba(62,201,142,0.09)"  stroke="rgba(62,201,142,0.30)"/>
 
-  <text class="band-title" x="64"  y="134" fill="#5f7086">SOURCES</text>
-  <text class="band-note"  x="64"  y="152">Data sources · never rewritten</text>
-  <text class="band-title" x="344" y="134" fill="#2f63c9">GOVERN</text>
-  <text class="band-note"  x="344" y="152">Heavy work · per-source governance · resume from checkpoints</text>
-  <text class="band-title" x="764" y="134" fill="#b26a00">MIX</text>
-  <text class="band-note"  x="764" y="152">Light work · pure logic · recomputed in minutes</text>
-  <text class="band-title" x="1174" y="134" fill="#0c8a5b">DELIVER</text>
-  <text class="band-note"  x="1174" y="152">On demand · training-ready</text>
+  <text class="band-title" x="64" y="134" style="fill: #50627b">SOURCES</text>
+  <text class="band-title a" x="344" y="134">GOVERN</text>
+  <text class="band-title gold" x="764" y="134">MIX</text>
+  <text class="band-title green" x="1174" y="134">TRAINING</text>
 
-  <!-- ============ SOURCES content ============ -->
+  <text class="card-text" x="64" y="161">Synthetic LeRobot</text>
+  <text class="card-text" x="344" y="161">Independent checks per source</text>
+  <text class="card-text" x="764" y="161">Episode counts and sampling weights</text>
+  <text class="card-text" x="1174" y="161">Baseline delivery</text>
+
+  <!-- Sources -->
   <g>
-    <rect class="card" x="64" y="164" width="192" height="110" rx="12"/>
-    <rect x="64" y="164" width="4" height="110" rx="2" fill="#3d7ae8"/>
-    <g transform="translate(92,190)">
+    <rect class="card" x="64" y="178" width="192" height="144" rx="12"/>
+    <rect x="64" y="178" width="5" height="144" rx="2" fill="#3d7ae8"/>
+    <g transform="translate(92,212)">
       <ellipse cx="0" cy="0" rx="13" ry="5.5" fill="none" stroke="#3d7ae8" stroke-width="1.6"/>
       <path d="M -13 0 L -13 22 A 13 5.5 0 0 0 13 22 L 13 0" fill="none" stroke="#3d7ae8" stroke-width="1.6"/>
     </g>
-    <text class="card-title" x="116" y="194">droid</text>
-    <text class="card-text"  x="116" y="214">Franka tabletop tasks</text>
-    <text class="card-weak"  x="80"  y="256">Real robot · LeRobot v2.1</text>
+    <text class="card-title a" x="120" y="230">pusht</text>
+    <text class="card-text" x="84" y="272">206 Episodes</text>
+    <text class="card-text" x="84" y="298">Action size 2</text>
   </g>
   <g>
-    <rect class="card" x="64" y="330" width="192" height="110" rx="12"/>
-    <rect x="64" y="330" width="4" height="110" rx="2" fill="#8a5cf0"/>
-    <g transform="translate(92,356)">
+    <rect class="card" x="64" y="356" width="192" height="144" rx="12"/>
+    <rect x="64" y="356" width="5" height="144" rx="2" fill="#8a5cf0"/>
+    <g transform="translate(92,390)">
       <ellipse cx="0" cy="0" rx="13" ry="5.5" fill="none" stroke="#8a5cf0" stroke-width="1.6"/>
       <path d="M -13 0 L -13 22 A 13 5.5 0 0 0 13 22 L 13 0" fill="none" stroke="#8a5cf0" stroke-width="1.6"/>
     </g>
-    <text class="card-title" x="116" y="360">ego4d</text>
-    <text class="card-text"  x="116" y="380">First-person video</text>
-    <text class="card-weak"  x="80"  y="422">Human · LeRobot v2.1</text>
+    <text class="card-title b" x="120" y="408">sample</text>
+    <text class="card-text" x="84" y="450">2 Episodes</text>
+    <text class="card-text" x="84" y="476">Action size 7</text>
   </g>
-  <g opacity="0.7">
-    <rect x="64" y="496" width="192" height="72" rx="12" fill="none" stroke="#8593a8" stroke-width="1.2" stroke-dasharray="5 4"/>
-    <text class="card-text" x="84" y="526">More formats…</text>
-    <text class="card-weak" x="84" y="546">extend Reader · same operators</text>
-  </g>
-  <text class="band-note" x="64" y="600">Different data → governed separately</text>
-  <text class="band-foot" x="64" y="786">read in place · governance → Sidecar</text>
+  <rect x="64" y="593" width="192" height="124" rx="12" fill="#ffffff" stroke="#77869e" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text class="label" x="160" y="626" text-anchor="middle">NEXT ROUND</text>
+  <text class="card-text" x="160" y="663" text-anchor="middle">New interactions</text>
+  <text class="card-text" x="160" y="688" text-anchor="middle">and recoveries</text>
 
-  <!-- ============ GOVERN content ============ -->
-  <!-- govern · droid: field-level expanded card -->
+  <!-- Governance and published Catalogs -->
   <g>
-    <rect class="card" x="344" y="164" width="332" height="302" rx="12" style="stroke: rgba(91,141,239,0.42)"/>
-    <text class="card-title" x="364" y="190">govern · droid</text>
-    <rect class="chip" x="556" y="174" width="108" height="20" rx="10" style="fill: rgba(91,141,239,0.14)"/>
-    <text class="chip-text" x="610" y="188" text-anchor="middle" fill="#2f63c9">checkpoint resume</text>
-    <rect x="356" y="204" width="308" height="250" rx="8" fill="#f2f5fa" stroke="rgba(91,141,239,0.30)"/>
-    <rect x="356" y="204" width="3" height="250" fill="#3d7ae8"/>
-    <text class="ym" x="372" y="222"><tspan class="yk">reader:</tspan> <tspan class="yv">{paths: [</tspan><tspan class="ya">oss://…/droid</tspan><tspan class="yv">]}</tspan></text>
-    <text class="ym" x="372" y="239"><tspan class="yk">pipeline:</tspan></text>
-    <text class="ym" x="372" y="256"><tspan class="yc">  - </tspan><tspan class="yv">motion_smoothness_scorer</tspan></text>
-    <text class="ym" x="372" y="273"><tspan class="yc">  - </tspan><tspan class="yv">episode_success_tagger</tspan></text>
-    <text class="ym" x="372" y="290"><tspan class="yk">outputs:</tspan></text>
-    <text class="ym" x="372" y="307"><tspan class="yk">  scores:</tspan></text>
-    <text class="ym" x="372" y="324"><tspan class="yc">    - </tspan><tspan class="yg">motion_smoothness</tspan></text>
-    <text class="ym" x="372" y="341"><tspan class="yk">  tags:</tspan></text>
-    <text class="ym" x="372" y="358"><tspan class="yc">    - </tspan><tspan class="yg">success</tspan></text>
-    <text class="ym" x="372" y="375"><tspan class="yk">writer:</tspan> <tspan class="yv">governance_sidecar</tspan></text>
-    <text class="ym" x="372" y="392"><tspan class="yk">  catalog:</tspan></text>
-    <text class="ym" x="372" y="409"><tspan class="yk">    columns:</tspan></text>
-    <text class="ym" x="372" y="426"><tspan class="yc">      - </tspan><tspan class="yg">motion_smoothness</tspan></text>
-    <text class="ym" x="372" y="443"><tspan class="yc">      - </tspan><tspan class="yg">success</tspan></text>
+    <rect class="card" x="344" y="178" width="332" height="322" rx="12" style="stroke: #a9c5f5"/>
+    <text class="card-title" x="364" y="228">Video quality</text>
+    <text class="card-text" x="364" y="264">Score blur and exposure.</text>
+    <text class="card-text" x="364" y="292">Detect frozen or dropped frames.</text>
+    <path d="M 364 339 H 656" stroke="#cfdbef"/>
+    <circle cx="510" cy="339" r="16" fill="#eaf2ff"/>
+    <path d="M 503 339 H 517 M 510 332 V 346" stroke="#285dc0" stroke-width="2"/>
+    <text class="card-title" x="364" y="394">Action quality</text>
+    <text class="card-text" x="364" y="429">Measure motion smoothness</text>
+    <text class="card-text" x="364" y="457">and trajectory efficiency.</text>
   </g>
-  <!-- govern · ego4d: summary card -->
+  <text class="card-text" x="510" y="537" text-anchor="middle">Publish scores by Episode.</text>
+  <path class="edge" d="M 510 549 V 572"/>
   <g>
-    <rect class="card" x="344" y="482" width="332" height="96" rx="12" style="stroke: rgba(91,141,239,0.42)"/>
-    <text class="card-title" x="364" y="508">govern · ego4d</text>
-    <text class="card-text" x="364" y="534">catalog columns ▸ <tspan class="gk">blur_score · hand_visible</tspan></text>
-    <rect class="chip" x="364" y="548" width="92"  height="20" rx="10"/><text class="chip-text" x="410" y="562" text-anchor="middle">blur_scorer</text>
-    <rect class="chip" x="464" y="548" width="104" height="20" rx="10"/><text class="chip-text" x="516" y="562" text-anchor="middle">hand_detector</text>
-    <rect class="chip" x="600" y="548" width="72"  height="20" rx="10" style="fill: rgba(91,141,239,0.14)"/><text class="chip-text" x="636" y="562" text-anchor="middle" fill="#2f63c9">resumable</text>
-  </g>
-  <!-- Artifacts: Catalog · droid / ego4d -->
-  <g>
-    <rect class="card" x="344" y="594" width="332" height="64" rx="12" style="stroke: rgba(61,122,232,0.45)"/>
-    <circle cx="364" cy="614" r="5" fill="#3d7ae8"/>
-    <text class="card-title" x="376" y="619" font-size="13">Catalog · droid</text>
-    <text x="360" y="644" class="gk">▸ motion_smoothness</text>
-    <text x="528" y="644" class="gk">▸ success</text>
+    <rect class="card" x="344" y="580" width="332" height="62" rx="12" style="stroke: #93b7f9"/>
+    <circle cx="368" cy="611" r="6" fill="#3d7ae8"/>
+    <text class="card-title" x="388" y="618">Catalog</text>
+    <text class="a" x="656" y="617" text-anchor="end">pusht</text>
   </g>
   <g>
-    <rect class="card" x="344" y="668" width="332" height="64" rx="12" style="stroke: rgba(138,92,240,0.45)"/>
-    <circle cx="364" cy="688" r="5" fill="#8a5cf0"/>
-    <text class="card-title" x="376" y="693" font-size="13">Catalog · ego4d</text>
-    <text x="360" y="718" class="gk">▸ blur_score</text>
-    <text x="528" y="718" class="gk">▸ hand_visible</text>
+    <rect class="card" x="344" y="655" width="332" height="62" rx="12" style="stroke: #c6adfc"/>
+    <circle cx="368" cy="686" r="6" fill="#8a5cf0"/>
+    <text class="card-title" x="388" y="693">Catalog</text>
+    <text class="b" x="656" y="692" text-anchor="end">sample</text>
   </g>
-  <text class="band-foot" x="344" y="786">outputs → catalog → mix filters · one governance-key chain</text>
 
-  <!-- ============ MIX content ============ -->
-  <!-- mix · pretrain_base: field-level expanded card -->
+  <!-- Bars encode sampler weights. Counts refer to distinct Episodes. -->
   <g>
-    <rect class="card" x="764" y="164" width="322" height="366" rx="12" style="stroke: rgba(224,138,0,0.45)"/>
-    <path d="M 1068 164 L 1086 182 L 1068 182 Z" fill="rgba(224,138,0,0.30)"/>
-    <text class="card-title" x="784" y="190">mix · pretrain_base</text>
-    <rect x="776" y="204" width="298" height="314" rx="8" fill="#f2f5fa" stroke="rgba(224,138,0,0.30)"/>
-    <rect x="776" y="204" width="3" height="314" fill="#d18900"/>
-    <text class="ym" x="792" y="226"><tspan class="yk">stage:</tspan> <tspan class="yv">pretrain</tspan></text>
-    <text class="ym" x="792" y="246"><tspan class="yk">sources:</tspan></text>
-    <text class="ym" x="792" y="266"><tspan class="yc">  - </tspan><tspan class="yk">use:</tspan> <tspan class="ya">droid</tspan></text>
-    <text class="ym" x="792" y="286"><tspan class="yk">    where:</tspan></text>
-    <text class="ym" x="792" y="306"><tspan class="yg">      motion_smoothness</tspan> <tspan class="yn">&gt; 0.5</tspan></text>
-    <text class="ym" x="792" y="326"><tspan class="yg">      success</tspan> <tspan class="yn">= true</tspan></text>
-    <text class="ym" x="792" y="346"><tspan class="yk">    weight:</tspan> <tspan class="yn">0.7</tspan></text>
-    <text class="ym" x="792" y="366"><tspan class="yc">  - </tspan><tspan class="yk">use:</tspan> <tspan class="yb">ego4d</tspan></text>
-    <text class="ym" x="792" y="386"><tspan class="yk">    where:</tspan></text>
-    <text class="ym" x="792" y="406"><tspan class="yg">      blur_score</tspan> <tspan class="yn">&lt; 0.3</tspan></text>
-    <text class="ym" x="792" y="426"><tspan class="yg">      hand_visible</tspan> <tspan class="yn">= true</tspan></text>
-    <text class="ym" x="792" y="446"><tspan class="yk">    weight:</tspan> <tspan class="yn">0.3</tspan></text>
-    <text class="ym" x="792" y="466"><tspan class="yk">normalization:</tspan></text>
-    <text class="ym" x="792" y="486"><tspan class="yk">  strategy:</tspan> <tspan class="yv">per_source</tspan></text>
-    <text class="ym" x="792" y="506"><tspan class="yk">  mode:</tspan> <tspan class="yv">mean_std</tspan></text>
+    <rect class="card" x="764" y="178" width="322" height="159" rx="12" style="stroke: #e7bf7f"/>
+    <path d="M 1066 178 l 20 20 h -20 Z" fill="#f4d49b"/>
+    <text class="card-title" x="784" y="213">pretrain_base</text>
+    <text class="card-text" x="784" y="244">208 Episodes · Baseline</text>
+    <rect x="784" y="268" width="197" height="12" rx="5" fill="#3d7ae8"/>
+    <rect x="981" y="268" width="85" height="12" rx="5" fill="#8a5cf0"/>
+    <text class="a" x="784" y="313">pusht 70%</text>
+    <text class="b" x="1066" y="313" text-anchor="end">sample 30%</text>
   </g>
-  <!-- mix · posttrain_tabletop: summary card -->
   <g>
-    <rect class="card" x="764" y="546" width="322" height="110" rx="12" style="stroke: rgba(224,138,0,0.45)"/>
-    <path d="M 1068 546 L 1086 564 L 1068 564 Z" fill="rgba(224,138,0,0.30)"/>
-    <text class="card-title" x="784" y="572">mix · posttrain_tabletop</text>
-    <rect class="chip" x="784" y="586" width="150" height="22" rx="11"/><text class="chip-text" x="859" y="601" text-anchor="middle"><tspan class="yg">motion_smoothness</tspan> &gt; 0.8</text>
-    <rect class="chip" x="942" y="586" width="104" height="22" rx="11"/><text class="chip-text" x="994" y="601" text-anchor="middle"><tspan class="yg">success</tspan> = true</text>
-    <rect x="784" y="618" width="286" height="8" rx="4" fill="#3d7ae8"/>
-    <text class="card-text" x="784" y="646">droid only · weight 1.0 · stage posttrain</text>
+    <rect class="card" x="764" y="368" width="322" height="159" rx="12" style="stroke: #e7bf7f"/>
+    <path d="M 1066 368 l 20 20 h -20 Z" fill="#f4d49b"/>
+    <text class="card-title" x="784" y="403">pusht_only</text>
+    <text class="card-text" x="784" y="434">206 Episodes · One source</text>
+    <rect x="784" y="458" width="282" height="12" rx="5" fill="#3d7ae8"/>
+    <text class="a" x="784" y="503">pusht 100%</text>
   </g>
-  <!-- mix · pretrain_hq: summary card -->
   <g>
-    <rect class="card" x="764" y="672" width="322" height="90" rx="12" style="stroke: rgba(224,138,0,0.45)"/>
-    <path d="M 1068 672 L 1086 690 L 1068 690 Z" fill="rgba(224,138,0,0.30)"/>
-    <text class="card-title" x="784" y="698">mix · pretrain_hq</text>
-    <rect class="chip" x="784" y="712" width="150" height="22" rx="11"/><text class="chip-text" x="859" y="727" text-anchor="middle"><tspan class="yg">motion_smoothness</tspan> &gt; 0.8</text>
-    <rect x="942" y="719" width="84" height="8" rx="4" fill="#3d7ae8"/>
-    <rect x="1026" y="719" width="56" height="8" rx="4" fill="#8a5cf0"/>
-    <text class="card-text" x="784" y="752">droid 60% · ego4d 40% · stage pretrain</text>
+    <rect class="card" x="764" y="558" width="322" height="159" rx="12" style="stroke: #e7bf7f"/>
+    <path d="M 1066 558 l 20 20 h -20 Z" fill="#f4d49b"/>
+    <text class="card-title" x="784" y="593">balanced</text>
+    <text class="card-text" x="784" y="624">208 Episodes · Equal weights</text>
+    <rect x="784" y="648" width="141" height="12" rx="5" fill="#3d7ae8"/>
+    <rect x="925" y="648" width="141" height="12" rx="5" fill="#8a5cf0"/>
+    <text class="a" x="784" y="693">pusht 50%</text>
+    <text class="b" x="1066" y="693" text-anchor="end">sample 50%</text>
   </g>
-  <text class="band-foot" x="764" y="786">One governance set · many mixes · recomputed in minutes</text>
 
-  <!-- ============ DELIVER content ============ -->
-  <!-- Training Manifest: field-level expanded card (dashed: logical view) -->
+  <!-- Training delivery for the baseline -->
   <g>
-    <rect x="1174" y="164" width="242" height="226" rx="12" fill="rgba(62,201,142,0.10)" stroke="#0d9d6a" stroke-width="1.4" stroke-dasharray="7 5"/>
-    <text class="card-title" x="1194" y="190">Training Manifest</text>
-    <rect x="1186" y="204" width="218" height="130" rx="8" fill="#f2f5fa" stroke="rgba(13,157,106,0.28)"/>
-    <rect x="1186" y="204" width="3" height="130" fill="#0d9d6a"/>
-    <text class="ym-s" x="1200" y="224"><tspan class="yk">recipe:</tspan> <tspan class="yv">pretrain_v3</tspan></text>
-    <text class="ym-s" x="1200" y="244"><tspan class="yk">mix:</tspan> <tspan class="yv">pretrain_base</tspan></text>
-    <text class="ym-s" x="1200" y="264"><tspan class="yk">stage:</tspan> <tspan class="yv">pretrain</tspan></text>
-    <text class="ym-s" x="1200" y="284"><tspan class="yk">episodes:</tspan> <tspan class="yv">[uid_1, …]</tspan></text>
-    <text class="ym-s" x="1200" y="304"><tspan class="yk">sources:</tspan> <tspan class="ya">droid</tspan> <tspan class="yn">0.7</tspan> <tspan class="yv">+ </tspan><tspan class="yb">ego4d</tspan> <tspan class="yn">0.3</tspan></text>
-    <text class="ym-s" x="1200" y="324"><tspan class="yk">norm:</tspan> <tspan class="yv">per_source · mean_std</tspan></text>
-    <text class="card-weak" x="1194" y="366">One per mix card · zero-copy</text>
+    <rect x="1174" y="178" width="242" height="159" rx="12" fill="#f6fffb" stroke="#0d9d6a" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <text class="label green" x="1194" y="215">MIX OUTPUTS</text>
+    <text class="card-title" x="1194" y="257">Manifest + Receipt</text>
+    <text class="card-text" x="1194" y="292">Episode membership</text>
+    <text class="card-text" x="1194" y="316">and source weights</text>
   </g>
-  <!-- Export: field-level expanded card (solid: materialization) -->
   <g>
-    <rect class="card" x="1174" y="426" width="242" height="196" rx="12" style="stroke: rgba(13,157,106,0.45); fill: rgba(62,201,142,0.10)"/>
-    <text class="card-title" x="1194" y="452">Export · Materialized Dataset</text>
-    <rect x="1186" y="464" width="218" height="116" rx="8" fill="#f2f5fa" stroke="rgba(13,157,106,0.28)"/>
-    <rect x="1186" y="464" width="3" height="116" fill="#0d9d6a"/>
-    <text class="ym-s" x="1200" y="484"><tspan class="yk">format:</tspan> <tspan class="yv">lerobot_v21</tspan></text>
-    <text class="ym-s" x="1200" y="504"><tspan class="yk">dataset_name:</tspan> <tspan class="yv">pretrain_v3_base</tspan></text>
-    <text class="ym-s" x="1200" y="524"><tspan class="yk">media:</tspan> <tspan class="yn">transcode</tspan></text>
-    <text class="ym-s" x="1200" y="544"><tspan class="yk">image_size:</tspan> <tspan class="yn">448</tspan></text>
-    <text class="ym-s" x="1200" y="564"><tspan class="yk">bake_normalization:</tspan> <tspan class="yv">false</tspan></text>
-    <text class="card-weak" x="1194" y="598">Ships with: episodes · weight · stats</text>
-    <text class="card-weak" x="1194" y="614">transcode: decode once · resize · chunk</text>
+    <rect class="card" x="1174" y="394" width="242" height="153" rx="12" style="stroke: #76cdad"/>
+    <text class="card-title" x="1194" y="430">Prepare samples</text>
+    <text class="card-text" x="1194" y="466">Images and states</text>
+    <text class="card-text" x="1194" y="493">3-frame action windows</text>
+    <text class="card-text" x="1194" y="520">Per-source statistics</text>
   </g>
-  <!-- Training -->
   <g>
-    <rect class="card" x="1174" y="658" width="242" height="104" rx="12" style="stroke: rgba(28,39,57,0.22)"/>
-    <g transform="translate(1194,672)">
+    <rect class="card" x="1174" y="604" width="242" height="113" rx="12" style="stroke: #76cdad"/>
+    <g transform="translate(1195,632)">
       <rect x="0" y="0" width="26" height="26" rx="5" fill="none" stroke="#34435c" stroke-width="1.4"/>
       <rect x="7" y="7" width="12" height="12" rx="2.5" fill="none" stroke="#34435c" stroke-width="1.2"/>
       <path d="M 4.5 -5 L 4.5 0 M 13 -5 L 13 0 M 21.5 -5 L 21.5 0 M 4.5 26 L 4.5 31 M 13 26 L 13 31 M 21.5 26 L 21.5 31" stroke="#34435c" stroke-width="1.2"/>
     </g>
-    <text class="card-title" x="1234" y="692">Training</text>
-    <text class="card-text" x="1194" y="720">▸ Pre-Train · sampling <tspan fill="#2f63c9" font-weight="700">70</tspan> : <tspan fill="#7442d9" font-weight="700">30</tspan></text>
-    <text class="card-text" x="1194" y="742">▸ Post-Train · sampling <tspan fill="#2f63c9" font-weight="700">100% droid</tspan></text>
-    <text class="card-weak" x="1194" y="760">sampled by weight · normalized by stats</text>
+    <text class="metric green" x="1236" y="656">2,288</text>
+    <text class="card-text" x="1194" y="693">Evo training samples</text>
   </g>
-  <text class="band-foot" x="1174" y="786">register → extract fields → normalize on read</text>
 
-  <!-- ============ Edges ============ -->
-  <path class="edge" d="M 256 219 C 298 219, 302 260, 342 268" marker-end="url(#arrow)"/>
-  <path class="edge" d="M 256 385 C 300 385, 302 498, 342 498" marker-end="url(#arrow)"/>
-  <!-- catalog → mixes: exit from the right edge and curve into the left edge of mix cards; edges carry source color only, no ratio encoding -->
-  <path class="edge-w" d="M 676 606 C 732 606, 712 306, 762 306" stroke="#3d7ae8" stroke-width="2" opacity="0.85" marker-end="url(#arrowA)"/>
-  <path class="edge-w" d="M 676 626 C 730 626, 720 594, 762 594" stroke="#3d7ae8" stroke-width="2" opacity="0.85" marker-end="url(#arrowA)"/>
-  <path class="edge-w" d="M 676 646 C 734 646, 722 696, 762 696" stroke="#3d7ae8" stroke-width="2" opacity="0.85" marker-end="url(#arrowA)"/>
-  <path class="edge-w" d="M 676 688 C 740 688, 716 406, 762 406" stroke="#8a5cf0" stroke-width="2" opacity="0.85" marker-end="url(#arrowB)"/>
-  <path class="edge-w" d="M 676 716 C 734 716, 726 721, 762 721" stroke="#8a5cf0" stroke-width="2" opacity="0.85" marker-end="url(#arrowB)"/>
-  <!-- mixes → manifest -->
-  <path class="edge" d="M 1086 320 C 1130 320, 1132 252, 1172 248" marker-end="url(#arrow)"/>
-  <path class="edge" d="M 1086 594 C 1130 594, 1134 286, 1172 282" marker-end="url(#arrow)"/>
-  <path class="edge" d="M 1086 716 C 1132 716, 1136 318, 1172 314" marker-end="url(#arrow)"/>
-  <!-- pretrain_base → export: materialization -->
-  <path class="edge-w" d="M 1086 470 C 1140 470, 1134 516, 1172 520" stroke="#d18900" stroke-width="2" marker-end="url(#arrowM)"/>
-  <rect class="wl-bg" x="1098" y="480" width="86" height="20" rx="10"/><text class="wl" x="1141" y="495" text-anchor="middle" fill="#c07800">materialize</text>
-  <!-- manifest → training: logical view (right-side bypass) -->
-  <path class="edge" d="M 1416 370 C 1432 370, 1432 700, 1418 706" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
-  <!-- export → training: materialized artifacts into training -->
-  <path class="edge" d="M 1300 622 L 1300 656" marker-end="url(#arrow)"/>
+  <!-- Data flow -->
+  <path d="M 256 250 H 284 Q 299 250 299 265 V 339" fill="none" stroke="#3d7ae8" stroke-width="2.5"/>
+  <path d="M 256 428 H 284 Q 299 428 299 413 V 339" fill="none" stroke="#8a5cf0" stroke-width="2.5"/>
+  <path class="edge" d="M 299 339 H 342"/>
+  <circle cx="299" cy="339" r="4" fill="#8593a8"/>
+  <path class="edge" d="M 256 655 H 303 Q 318 655 318 640 V 390 Q 318 375 333 375 H 342" stroke-dasharray="6 5"/>
+  <path class="edge-w" d="M 676 592 C 735 592, 709 220, 762 220" stroke="#3d7ae8" marker-end="url(#arrowA)"/>
+  <path class="edge-w" d="M 676 610 C 728 610, 718 444, 762 444" stroke="#3d7ae8" marker-end="url(#arrowA)"/>
+  <path class="edge-w" d="M 676 630 C 725 630, 719 602, 762 602" stroke="#3d7ae8" marker-end="url(#arrowA)"/>
+  <path class="edge-w" d="M 676 672 C 750 672, 702 296, 762 296" stroke="#8a5cf0" marker-end="url(#arrowB)"/>
+  <path class="edge-w" d="M 676 698 C 734 698, 720 677, 762 677" stroke="#8a5cf0" marker-end="url(#arrowB)"/>
+  <path class="edge-w" d="M 1086 258 H 1172" stroke="#d18900" marker-end="url(#arrowM)"/>
+  <path class="edge" d="M 1295 337 V 392"/>
+  <path class="edge" d="M 1295 547 V 602"/>
 
-  <!-- ============ Bottom slogan ============ -->
-  <text x="740" y="848" text-anchor="middle" font-size="30" font-weight="800" fill="url(#slogan)">One-click reproducible data recipes</text>
-  <text x="740" y="880" text-anchor="middle" class="sub">Govern once, mix many — one governance set for countless pretrain and posttrain experiments</text>
+  <!-- External RSI loop, from training delivery back to collection -->
+  <rect x="40" y="788" width="1400" height="104" rx="16" fill="#182c48"/>
+  <path class="edge" d="M 1295 717 V 786"/>
+  <path class="edge" d="M 160 788 V 719" stroke-dasharray="6 4"/>
+  <g text-anchor="middle">
+    <text class="label" x="735" y="821" style="fill: #a4c5fd">RECURSIVE SELF-IMPROVEMENT (RSI)  ·  EXTERNAL TRAINING AND EVALUATION</text>
+    <text class="card-title" x="1295" y="866" style="fill: white">Train a policy</text>
+    <text class="card-title" x="925" y="866" style="fill: white">Evaluate on held-out tasks</text>
+    <text class="card-title" x="510" y="866" style="fill: white">Identify failure cases</text>
+    <text class="card-title" x="160" y="866" style="fill: white">Collect experience</text>
+  </g>
+  <path d="M 1170 859 h -76 m 9 -8 l -9 8 9 8 M 755 859 h -85 m 9 -8 l -9 8 9 8 M 360 859 h -73 m 9 -8 l -9 8 9 8" stroke="#7ce2c6" stroke-width="2.5" fill="none"/>
 </svg>

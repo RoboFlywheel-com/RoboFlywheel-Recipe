@@ -1,0 +1,174 @@
+# ============================================================
+# RoboFlywheel Curator — .gitignore
+# 覆盖 Python 项目产物、常见编辑器缓存、macOS 系统文件，
+# 以及本项目 Recipe 运行时可能落地的产物 / 缓存目录。
+# ============================================================
+
+# ---------- Python 字节码与打包产物 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+sdist/
+wheels/
+share/python-wheels/
+*.egg-info/
+*.egg
+.installed.cfg
+MANIFEST
+
+# ---------- 虚拟环境 ----------
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ---------- 测试 / 覆盖率 / 类型检查缓存 ----------
+.pytest_cache/
+.cache/
+.tox/
+.nox/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.cover
+*.py,cover
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+.uv-cache/
+
+# ---------- Jupyter / IPython ----------
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+
+# ---------- 编辑器 / IDE ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cursor/
+.zed/
+.qoder/
+
+# ---------- macOS / 系统文件 ----------
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# ---------- 日志与临时文件 ----------
+*.log
+*.tmp
+*.bak
+*.pid
+*.out
+*.err
+
+# ---------- 密钥 / 本地覆盖配置 ----------
+# AGENTS.md 明确要求：地址、凭证、路径等环境相关不进代码；
+# 若本地用 .env / secrets 覆盖运行参数,一律不提交
+.env.*
+!.env.example
+examples/ecs_oss_e2e/config.env
+secrets/
+.pyodps_config.json
+/:memory:.ses
+/tools/*/remote/runtime-config/
+*.pem
+*.key
+
+# ---------- 项目运行时产物 ----------
+# design.md 里提到 EC_RUN_DIR / 产物目录 / meta 汇总等,
+# 这些默认落到工作目录时应忽略;若日后固化到具体路径再收敛规则
+.ai/runs/
+runs/
+run_dir/
+.curator_metadata/
+outputs/
+/output/aliyun-oss-ossutil/
+examples/output/
+artifacts/
+data/
+datasets/
+!recipe/govern/stages/datasets/
+!recipe/govern/stages/datasets/*.py
+!tests/unit/govern/stages/datasets/
+!tests/unit/govern/stages/datasets/*.py
+cache/
+!recipe/common/storage/cache/
+!recipe/common/storage/cache/*.py
+tmp/
+scratch/
+
+# 可能被 Reader/Writer 直接落地的中间格式;保留 examples/ 中的示例数据不忽略
+*.parquet
+*.arrow
+*.feather
+*.duckdb
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+!examples/**/*.parquet
+!examples/**/*.sqlite
+!examples/**/*.duckdb
+
+# ---------- 文档构建产物 ----------
+docs/_build/
+site/
+
+# ---------- 其他 ----------
+# Ray / Dask 本地运行缓存
+/tmp/ray/
+dask-worker-space/
+
+# ---------- 仓库级 LeRobot 测试 fixture ----------
+# 当前 CI 依赖 examples/data 下两个固定数据集；缓存和治理运行产物不入库。
+!examples/data/
+!examples/data/**
+examples/data/**/.DS_Store
+examples/data/**/.cache/
+examples/data/**/.cache/**
+examples/data/**/meta/roboflywheel/
+examples/data/**/meta/roboflywheel/**
+.ai/
+.agents/
+
+# Complete local operator workloads are downloaded separately from CI fixtures.
+/examples/load_data/*/
+/experiment/
+.dataworks/
+
+# Synthetic public test inputs, owned and validated by core.
+!/tests/data/
+!/tests/data/**
+
+# Keep downloaded models and prepared model caches out of source releases.
+model-cache/
+model-seed/
+prewarmed-models/
+*.safetensors
+*.ckpt
+*.onnx
+*.pt
+*.pth
+MANO_*.pkl
+mano_mean_params.npz
