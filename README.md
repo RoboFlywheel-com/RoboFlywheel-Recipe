@@ -4,7 +4,7 @@ RoboFlywheel Recipe is an open-source framework for curating training data for e
 
 A **data recipe** describes how to assess each source, which trajectories to include, how often to sample from each source, and how to prepare the selected data for training.
 
-[Architecture](docs/architecture/overview.md) · [Run the example](#quick-start) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
+[Paper](https://arxiv.org/abs/2612.44705) · [Architecture](docs/architecture/overview.md) · [Run the example](#quick-start) · [Documentation](docs/README.md) · [Citation](#citation) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
 
 ![Two sources feed independent governance pipelines. Three mixtures reuse their Catalogs. Training delivers samples to an external learning loop that generates new experience for the next round.](image/recipe-overview-light-en.svg)
 
@@ -60,6 +60,22 @@ Then [compare the three mixtures shown above](examples/config/README.md#compare-
 Public interfaces may change. Install `uv` outside the project environment. From the repository root, run `uv sync --locked --extra dev` with Python 3.11 or 3.12. Basic 208 also requires FFmpeg. See [Contributing](CONTRIBUTING.md#development-and-testing) for dependency notes and test commands.
 
 The [local acceptance test](tests/integration/test_public_basic_208.py) checks the example and reads back its artifacts. Verify Docker, object storage, GPU workloads, and multi-node deployments in their target environments.
+
+## Citation
+
+If you use RoboFlywheel Recipe in your research, please cite our paper, [RoboFlywheel: Towards a Data-Centric Foundation for Embodied AI](https://arxiv.org/abs/2612.44705).
+
+```bibtex
+@misc{zhao2026roboflywheeldatacentricfoundationembodied,
+  title={RoboFlywheel: Towards a Data-Centric Foundation for Embodied AI},
+  author={Bo Zhao and Chaojian Li and Cong Yan and Ding Pan and Feiran Wu and Gen Li and Hao Zhao and Haoxiao Wang and Hu Wei and Jiancheng Zhu and Jiarui Guo and Jiawei Weng and Jingrun Du and Junhao Chen and Lan Yang and Minghu Wu and Qianhang Luo and Qianli Zhang and Saining Zhang and Tao Lin and Tong Zhu and Weiyi Lin and Wentao Lu and Wentian Shen and Yanpeng Liu and Yifan Jin and Yuanbo Lyu and Yuqian Fu and Yuxin Du and Zenan Meng and Zewei Ye and Zihao Nan and Zile Zhong and Zimeng Zeng},
+  year={2026},
+  eprint={2612.44705},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO},
+  url={https://arxiv.org/abs/2612.44705},
+}
+```
 
 ## License
 
