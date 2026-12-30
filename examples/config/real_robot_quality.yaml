@@ -1,0 +1,226 @@
+# 真机质量治理 Recipe。
+#
+# reader.paths 是本地验收用的示例数据路径。部署到真机数据时只替换该路径，
+# 不改变下面的质量算子和输出契约。质量筛选在 Catalog/Mix 阶段按九项分数执行，
+# 这样治理结果可以复用，阈值调整不会重新解码视频。
+recipe:
+  name: real_robot_quality
+  schema_version: '1.0'
+
+govern:
+  real_robot:
+    reader:
+      type: lerobot
+      paths:
+      - ../data/lerobot_sample_dataset
+      semantic_map: {}
+      validators: []
+      dataset_pipeline:
+      # Dataset 级元数据、Episode 索引、视频声明和路径一致性检查。
+      - dataset_format_validation:
+          is_ego: false
+          is_simulation: false
+        outputs:
+          tags:
+          - key: dataset_format_valid
+            catalog_visible: true
+          attributes:
+          - key: dataset_format_issue_count
+            type: int64
+            catalog_visible: true
+          - key: dataset_episode_count
+            type: int64
+            catalog_visible: true
+          - key: dataset_task_count
+            type: int64
+            catalog_visible: true
+          - key: dataset_video_stream_count
+            type: int64
+            catalog_visible: true
+      # Dataset 级动作、观测和视频语义映射。优先读取 meta/schema.json，
+      # 本地验收固定使用 schema 文件，不把数据发送到外部模型。
+      # 真机数据若没有该文件，应在受控环境中替换为已授权的模型配置。
+      - dataset_semantic_parsing:
+          model: local-schema-only
+          base_url: http://127.0.0.1:9/v1
+          api_key_env: null
+        outputs:
+          tags:
+          - key: dataset_semantics_available
+            catalog_visible: true
+          attributes:
+          - key: dataset_semantic_group_count
+            type: int64
+            catalog_visible: true
+      # Dataset 级动作边界和短序列校准，供 Episode 动作质量算子使用。
+      - action_trajectory_statistics:
+          compute_short_sequence_jerk_floor: true
+          compute_quantization_step_floor: true
+        outputs:
+          tags:
+          - key: dataset_action_statistics_available
+            catalog_visible: true
+          attributes:
+          - key: dataset_action_statistics_episode_count
+            type: int64
+            catalog_visible: true
+          - key: dataset_action_statistics_frame_count
+            type: int64
+            catalog_visible: true
+    pipeline:
+    - episode_format_validation:
+        emit_format_report: true
+      outputs:
+        tags:
+        - key: format_evaluated
+          catalog_visible: true
+        - key: format_passed
+          catalog_visible: true
+        - key: format_has_warning
+          catalog_visible: true
+        attributes:
+        - key: format_issue_count
+          type: int64
+          catalog_visible: true
+        - key: format_error_count
+          type: int64
+          catalog_visible: true
+        - key: format_warning_count
+          type: int64
+          catalog_visible: true
+    - action_trajectory_quality: {}
+      outputs:
+        scores:
+        - key: action_smoothness_score
+          catalog_visible: true
+        - key: action_path_efficiency_score
+          catalog_visible: true
+        - key: action_collision_score
+          catalog_visible: true
+        - key: action_joint_stability_score
+          catalog_visible: true
+        - key: action_gripper_consistency_score
+          catalog_visible: true
+        - key: action_actuator_saturation_score
+          catalog_visible: true
+        - key: action_sudden_change_score
+          catalog_visible: true
+        - key: action_extreme_value_score
+          catalog_visible: true
+        - key: action_trend_alignment_score
+          catalog_visible: true
+        - key: action_static_score
+          catalog_visible: true
+        - key: action_quality_score
+          catalog_visible: true
+        tags:
+        - key: action_trajectory_evaluated
+          catalog_visible: true
+        - key: action_trajectory_passed
+          catalog_visible: true
+        - key: action_collision_detected
+          catalog_visible: true
+        - key: action_sudden_change_detected
+          catalog_visible: true
+        - key: action_extreme_value_detected
+          catalog_visible: true
+        - key: action_static_detected
+          catalog_visible: true
+        attributes:
+        - key: action_quality_frame_count
+          type: int64
+          catalog_visible: true
+        - key: action_quality_dimension_count
+          type: int64
+          catalog_visible: true
+        - key: action_extreme_value_scope
+          type: string
+          catalog_visible: true
+    - video_quality:
+        emit_cpbd_score: true
+        emit_stream_scores: true
+      outputs:
+        scores:
+        - key: video_blur_score
+          catalog_visible: true
+        - key: video_exposure_score
+          catalog_visible: true
+        - key: video_low_contrast_score
+          catalog_visible: true
+        - key: video_frozen_frame_score
+          catalog_visible: true
+        - key: video_dropped_frame_score
+          catalog_visible: true
+        - key: video_corrupted_frame_score
+          catalog_visible: true
+        - key: video_cpbd_score
+          catalog_visible: true
+        - key: video_multiview_sync_offset_seconds
+          catalog_visible: true
+        tags:
+        - key: video_quality_evaluated
+          catalog_visible: true
+        - key: video_quality_passed
+          catalog_visible: true
+        - key: video_quality_failed
+          catalog_visible: true
+        - key: video_blur_detected
+          catalog_visible: true
+        - key: video_exposure_detected
+          catalog_visible: true
+        - key: video_low_contrast_detected
+          catalog_visible: true
+        - key: video_frozen_frame_detected
+          catalog_visible: true
+        - key: video_dropped_frame_detected
+          catalog_visible: true
+        - key: video_corrupted_frame_detected
+          catalog_visible: true
+        attributes:
+        - key: video_quality_stream_count
+          type: int64
+          catalog_visible: true
+    writer:
+      type: governance_sidecar
+      catalog:
+        enabled: true
+
+# 通过集只引用已发布的 Catalog 分数，不会重新读取源视频。
+# 本 Recipe 的 Govern 源限定为 real_robot，因此 data_type = 3 的仿真分支不适用，
+# 执行时采用 CASE WHEN data_type = 3 THEN > 0.30 ELSE > 0.0 的 real_robot 分支 > 0.0。
+# 若将来源扩展为混合 data_type，必须先把 data_type 纳入上游 Catalog，再恢复两个分支。
+mixes:
+  real_robot_quality_passed:
+    sources:
+    - use: real_robot
+      weight: 1.0
+      where:
+        all:
+        - column: video_exposure_score
+          op: gt
+          value: 0.0
+        - column: video_low_contrast_score
+          op: ge
+          value: 1.0
+        - column: video_frozen_frame_score
+          op: gt
+          value: 0.20
+        - column: video_dropped_frame_score
+          op: ge
+          value: 0.99
+        - column: video_corrupted_frame_score
+          op: ge
+          value: 0.99
+        - column: video_cpbd_score
+          op: gt
+          value: 0.66
+        - column: action_sudden_change_score
+          op: gt
+          value: 0.50
+        - column: action_extreme_value_score
+          op: ge
+          value: 0.99
+        - column: action_trend_alignment_score
+          op: ge
+          value: 0.70
+
